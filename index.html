@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SynthozaPro — Mesin Penerjemah Ahli Multibahasa (ID · AR · EN)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Space Grotesk (Display/Logo), Plus Jakarta Sans (UI), & Amiri / Noto Naskh Arabic (Arab) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'sans-serif'],
+                        arabic: ['"Noto Naskh Arabic"', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: 'var(--brand-50)',
+                            100: 'var(--brand-100)',
+                            200: 'var(--brand-200)',
+                            300: 'var(--brand-300)',
+                            400: 'var(--brand-400)',
+                            500: 'var(--brand-500)',
+                            600: 'var(--brand-600)',
+                            700: 'var(--brand-700)',
+                            800: 'var(--brand-800)',
+                            900: 'var(--brand-900)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variabel Tema Warna Dinamis */
+        :root, [data-accent="emerald"] {
+            --brand-50: #f0fdf9;
+            --brand-100: #ccfbf1;
+            --brand-200: #99f6e4;
+            --brand-300: #5eead4;
+            --brand-400: #2dd4bf;
+            --brand-500: #14b8a6;
+            --brand-600: #0d9488;
+            --brand-700: #0f766e;
+            --brand-800: #115e59;
+            --brand-900: #134e4a;
+        }
+
+        [data-accent="indigo"] {
+            --brand-50: #eef2ff;
+            --brand-100: #e0e7ff;
+            --brand-200: #c7d2fe;
+            --brand-300: #a5b4fc;
+            --brand-400: #818cf8;
+            --brand-500: #6366f1;
+            --brand-600: #4f46e5;
+            --brand-700: #4338ca;
+            --brand-800: #3730a3;
+            --brand-900: #312e81;
+        }
+
+        [data-accent="amber"] {
+            --brand-50: #fffbeb;
+            --brand-100: #fef3c7;
+            --brand-200: #fde68a;
+            --brand-300: #fcd34d;
+            --brand-400: #fbbf24;
+            --brand-500: #f59e0b;
+            --brand-600: #d97706;
+            --brand-700: #b45309;
+            --brand-800: #92400e;
+            --brand-900: #78350f;
+        }
+
+        [data-accent="rose"] {
+            --brand-50: #fff1f2;
+            --brand-100: #ffe4e6;
+            --brand-200: #fecdd3;
+            --brand-300: #fda4af;
+            --brand-400: #fb7185;
+            --brand-500: #f43f5e;
+            --brand-600: #e11d48;
+            --brand-700: #be123c;
+            --brand-800: #9f1239;
+            --brand-900: #881337;
+        }
+
+        /* Kustomisasi scrollbar & tipografi khusus Arab */
+        .arabic-text {
+            font-family: 'Noto Naskh Arabic', 'Amiri', serif;
+            direction: rtl;
+            text-align: right;
+            line-height: 2.1;
+            font-size: 1.25rem;
+        }
+        
+        /* Transisi halus */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container (Pengganti alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-md shadow-brand-600/20">
+                    <i class="fa-solid fa-language text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-bold text-xl tracking-tight text-slate-900 dark:text-white">Synthoza<span class="text-brand-600 dark:text-brand-400">Pro</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-brand-100 text-brand-800 dark:bg-brand-900/50 dark:text-brand-300 border border-brand-200 dark:border-brand-800">
+                            ID · AR · EN
+                        </span>
+                    </div>
+                    <p class="text-xs font-medium text-brand-700 dark:text-brand-400">By. Nidom Hamami</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <!-- Pemilih Bahasa Antarmuka (UI Language) -->
+                <div class="relative" id="uilang-wrapper">
+                    <button type="button" id="btn-uilang" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Bahasa Antarmuka">
+                        <i class="fa-solid fa-globe text-brand-600 dark:text-brand-400 pointer-events-none"></i>
+                        <span id="current-uilang-label" class="text-xs font-bold uppercase pointer-events-none">ID</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none"></i>
+                    </button>
+
+                    <!-- Dropdown Bahasa Antarmuka -->
+                    <div id="uilang-menu" class="hidden absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-2 z-50 fade-in">
+                        <p data-i18n="ui_lang_title" class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Bahasa Antarmuka</p>
+                        <button type="button" data-set-uilang="id" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="pointer-events-none">🇮🇩 Indonesia</span>
+                            <span class="text-[10px] font-bold text-slate-400 pointer-events-none">ID</span>
+                        </button>
+                        <button type="button" data-set-uilang="ar" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="font-arabic text-sm pointer-events-none">🇸🇦 العربية</span>
+                            <span class="text-[10px] font-bold text-slate-400 pointer-events-none">AR</span>
+                        </button>
+                        <button type="button" data-set-uilang="en" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="pointer-events-none">🌐 English</span>
+                            <span class="text-[10px] font-bold text-slate-400 pointer-events-none">EN</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pemilih Tema Warna -->
+                <div class="relative" id="palette-wrapper">
+                    <button type="button" id="btn-palette" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Pilih Tema Warna">
+                        <span class="w-3.5 h-3.5 rounded-full bg-brand-600 inline-block ring-2 ring-brand-200 dark:ring-brand-800 pointer-events-none"></span>
+                        <span data-i18n="nav_theme" class="hidden sm:inline pointer-events-none">Tema</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 pointer-events-none"></i>
+                    </button>
+
+                    <!-- Dropdown Tema -->
+                    <div id="palette-menu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl p-2 z-50 fade-in">
+                        <p data-i18n="theme_accent_title" class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Aksen Warna</p>
+                        <button type="button" data-set-accent="emerald" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="w-3.5 h-3.5 rounded-full bg-teal-600 pointer-events-none"></span> Emerald Teal
+                        </button>
+                        <button type="button" data-set-accent="indigo" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 pointer-events-none"></span> Royal Indigo
+                        </button>
+                        <button type="button" data-set-accent="amber" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="w-3.5 h-3.5 rounded-full bg-amber-600 pointer-events-none"></span> Turats Gold
+                        </button>
+                        <button type="button" data-set-accent="rose" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+                            <span class="w-3.5 h-3.5 rounded-full bg-rose-600 pointer-events-none"></span> Crimson Rose
+                        </button>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-toggle-glossary" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+                    <i class="fa-solid fa-book-bookmark text-brand-600 dark:text-brand-400 pointer-events-none"></i>
+                    <span data-i18n="nav_glossary" class="hidden md:inline pointer-events-none">Glosarium</span>
+                    <span id="glossary-badge" class="px-1.5 py-0.2 text-xs font-bold rounded-full bg-brand-600 text-white pointer-events-none">0</span>
+                </button>
+
+                <button type="button" id="btn-toggle-history" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Riwayat Terjemahan">
+                    <i class="fa-solid fa-clock-rotate-left text-slate-500 dark:text-slate-400 pointer-events-none"></i>
+                    <span data-i18n="nav_history" class="hidden md:inline pointer-events-none">Riwayat</span>
+                </button>
+
+                <button type="button" id="btn-theme" class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition cursor-pointer" title="Ubah Mode Terang/Gelap">
+                    <i class="fa-solid fa-moon dark:hidden pointer-events-none"></i>
+                    <i class="fa-solid fa-sun hidden dark:inline text-amber-400 pointer-events-none"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-5">
+
+        <!-- Control Bar: Parameter Runtime -->
+        <section class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col gap-4">
+            
+            <!-- Banner Ringkas -->
+            <div class="pb-3.5 border-b border-slate-100 dark:border-slate-800">
+                <p id="ai-mode-desc" data-i18n="banner_desc" class="text-sm font-medium text-slate-700 dark:text-slate-200">
+                    Penalaran sintaksis bertahap, kritik-mandiri (anti-terjemahan kaku), & bedah semantik-balaghah.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                
+                <!-- Parameter 1: Laras Bahasa / Register -->
+                <div>
+                    <label for="param-register" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <i class="fa-solid fa-sliders mr-1 text-brand-600"></i> <span data-i18n="lbl_register">Laras / Gaya Bahasa</span>
+                    </label>
+                    <select id="param-register" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="Otomatis (Sesuai Konteks)" data-i18n="opt_reg_auto">Otomatis (Sesuai Konteks)</option>
+                        <option value="Formal / Resmi" data-i18n="opt_reg_formal">Formal / Resmi</option>
+                        <option value="Akademik / Ilmiah" data-i18n="opt_reg_academic">Akademik / Ilmiah</option>
+                        <option value="Keagamaan / Klasik (Turats)" data-i18n="opt_reg_religious">Keagamaan / Klasik</option>
+                        <option value="Hukum / Administratif" data-i18n="opt_reg_legal">Hukum / Administratif</option>
+                        <option value="Sehari-hari / Percakapan" data-i18n="opt_reg_casual">Sehari-hari / Percakapan</option>
+                    </select>
+                </div>
+
+                <!-- Parameter 2: Varian Bahasa Arab -->
+                <div>
+                    <label for="param-ar-variant" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <i class="fa-solid fa-mosque mr-1 text-brand-600"></i> <span data-i18n="lbl_ar_variant">Varian Bahasa Arab</span>
+                    </label>
+                    <select id="param-ar-variant" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="Fusha Kontemporer / Standar Modern (MSA)" data-i18n="opt_ar_msa">Fusha Modern (MSA)</option>
+                        <option value="Fusha Klasik / Turats (Sastra & Kitab)" data-i18n="opt_ar_classical">Fusha Klasik / Turats</option>
+                        <option value="Ammiyah Mesir (Egyptian Arabic)" data-i18n="opt_ar_egy">Ammiyah Mesir (Egyptian)</option>
+                        <option value="Ammiyah Syam (Levantine Arabic)" data-i18n="opt_ar_lev">Ammiyah Syam (Levantine)</option>
+                        <option value="Ammiyah Khaliji (Gulf Arabic)" data-i18n="opt_ar_gulf">Ammiyah Khaliji (Gulf)</option>
+                    </select>
+                </div>
+
+                <!-- Parameter 3: Pengaturan Harakat (Khusus Arab) -->
+                <div>
+                    <label for="param-harakat" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <i class="fa-solid fa-pen-nib mr-1 text-brand-600"></i> <span data-i18n="lbl_harakat">Harakat Bahasa Arab</span>
+                    </label>
+                    <select id="param-harakat" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="Posisi Kunci / Anti-Ambiguitas (Standar)" data-i18n="opt_har_key">Posisi Kunci (Anti-Ambiguitas)</option>
+                        <option value="Harakat Lengkap (Masykul Kamil)" data-i18n="opt_har_full">Harakat Lengkap (Masykul)</option>
+                        <option value="Tanpa Harakat (Gundul / Media Modern)" data-i18n="opt_har_none">Tanpa Harakat (Modern)</option>
+                    </select>
+                </div>
+
+                <!-- Parameter 4: Varian Bahasa Inggris -->
+                <div>
+                    <label for="param-en-variant" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <i class="fa-solid fa-earth-americas mr-1 text-brand-600"></i> <span data-i18n="lbl_en_variant">Varian Bahasa Inggris</span>
+                    </label>
+                    <select id="param-en-variant" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="American English (US)">American English (US)</option>
+                        <option value="British English (UK)">British English (UK)</option>
+                    </select>
+                </div>
+
+                <!-- Parameter 5: Opsi Catatan & Transliterasi -->
+                <div class="sm:col-span-2 lg:col-span-1">
+                    <label for="param-notes" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+                        <i class="fa-solid fa-magnifying-glass-chart mr-1 text-brand-600"></i> <span data-i18n="lbl_notes">Analisis & Catatan</span>
+                    </label>
+                    <select id="param-notes" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="Sertakan jika relevan (nuansa, opsi laras, transliterasi)" data-i18n="opt_note_rel">Sertakan Jika Relevan</option>
+                        <option value="Sertakan analisis lengkap & transliterasi Arab-Latin" data-i18n="opt_note_full">Analisis Lengkap + Transliterasi</option>
+                        <option value="Hanya terjemahan utama tanpa catatan" data-i18n="opt_note_none">Tanpa Catatan (Ringkas)</option>
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Translation Workspace Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+            
+            <!-- PANEL KIRI: Teks Sumber -->
+            <div class="lg:col-span-5 flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <!-- Header Panel Sumber -->
+                <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900">
+                    <div class="flex items-center gap-2 flex-1">
+                        <select id="source-lang" class="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="auto" data-i18n="opt_src_auto">Deteksi Otomatis</option>
+                            <option value="Indonesia" data-i18n="lang_id">Indonesia (ID)</option>
+                            <option value="Arab" data-i18n="lang_ar">Arab (AR)</option>
+                            <option value="Inggris" data-i18n="lang_en">Inggris (EN)</option>
+                        </select>
+                        <span id="detected-badge" class="hidden text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                            Terdeteksi: -
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                        <button id="btn-sample" data-i18n="btn_sample" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-brand-700 dark:text-brand-300 bg-brand-50 dark:bg-brand-900/30 hover:bg-brand-100 dark:hover:bg-brand-900/50 transition" title="Isi Contoh Teks">
+                            Contoh
+                        </button>
+                        <button id="btn-clear" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Bersihkan Teks">
+                            <i class="fa-solid fa-trash-can text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Textarea Input -->
+                <div class="relative flex-1 flex flex-col min-h-[260px] lg:min-h-[380px]">
+                    <textarea 
+                        id="source-text" 
+                        data-i18n-placeholder="src_placeholder"
+                        placeholder="Masukkan teks dalam Bahasa Indonesia, Arab, atau Inggris di sini..." 
+                        class="w-full flex-1 p-4 bg-transparent resize-none focus:outline-none text-base leading-relaxed placeholder:text-slate-400 dark:placeholder:text-slate-600"
+                    ></textarea>
+
+                    <!-- Footer Panel Sumber -->
+                    <div class="px-4 py-3 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-3 bg-slate-50/40 dark:bg-slate-900/50">
+                        <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                            <span id="char-count">0 karakter</span>
+                            <span>•</span>
+                            <span id="word-count">0 kata</span>
+                        </div>
+
+                        <button id="btn-translate" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-brand-600/20 transition disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-sparkles"></i>
+                            <span data-i18n="btn_translate">Terjemahkan</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL KANAN: Hasil Terjemahan -->
+            <div class="lg:col-span-7 flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+                <!-- Header Panel Target -->
+                <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900">
+                    <div class="flex items-center gap-2">
+                        <span data-i18n="lbl_target" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target:</span>
+                        <select id="target-lang" class="rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="auto-dual" data-i18n="opt_tgt_dual">Otomatis (Dua Bahasa Lainnya)</option>
+                            <option value="Indonesia" data-i18n="opt_tgt_id">Bahasa Indonesia (ID)</option>
+                            <option value="Arab" data-i18n="opt_tgt_ar">Bahasa Arab (AR)</option>
+                            <option value="Inggris" data-i18n="opt_tgt_en">Bahasa Inggris (EN)</option>
+                            <option value="all" data-i18n="opt_tgt_all">Semua Bahasa (ID · AR · EN)</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-swap" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition" title="Tukar Hasil ke Input">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                        <span data-i18n="btn_swap">Gunakan sebagai Sumber</span>
+                    </button>
+                </div>
+
+                <!-- Area Konten Hasil -->
+                <div id="output-container" class="flex-1 p-4 sm:p-5 overflow-y-auto flex flex-col gap-4 min-h-[260px] lg:min-h-[380px]">
+                    
+                    <!-- Empty State -->
+                    <div id="output-empty" class="flex-1 flex flex-col items-center justify-center text-center p-6 text-slate-400 dark:text-slate-500">
+                        <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center mb-3 text-slate-400 dark:text-slate-500">
+                            <i class="fa-solid fa-feather-pointed text-2xl"></i>
+                        </div>
+                        <p data-i18n="empty_title" class="font-medium text-slate-600 dark:text-slate-300">Hasil terjemahan akan muncul di sini</p>
+                        <p data-i18n="empty_desc" class="text-xs max-w-md mt-1 leading-relaxed">
+                            Mendukung terjemahan dua arah yang presisi secara sintaksis (Nahwu-Sharaf, Grammar Inggris, PUEBI), adaptasi laras budaya, dan glosarium khusus.
+                        </p>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="output-loading" class="hidden flex-1 flex flex-col items-center justify-center text-center p-6">
+                        <div class="w-12 h-12 rounded-full border-4 border-brand-200 dark:border-brand-900 border-t-brand-600 animate-spin mb-4"></div>
+                        <p id="loading-title" data-i18n="loading_title" class="font-semibold text-slate-700 dark:text-slate-200">Menjalankan Penalaran Master Linguist...</p>
+                        <p id="loading-subtitle" data-i18n="loading_subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Membedah struktur sintaksis, balaghah, & menyempurnakan kewajaran kalimat</p>
+                    </div>
+
+                    <!-- Results List -->
+                    <div id="output-results" class="hidden flex flex-col gap-4 fade-in">
+                        <!-- Kartu terjemahan akan di-render di sini via JS -->
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- DRAWER / MODAL GLOSARIUM -->
+    <div id="modal-glossary" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh] fade-in">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                        <i class="fa-solid fa-book-bookmark"></i>
+                    </div>
+                    <div>
+                        <h2 data-i18n="modal_gloss_title" class="font-bold text-base text-slate-900 dark:text-white">Kamus Istilah / Glosarium</h2>
+                        <p data-i18n="modal_gloss_desc" class="text-xs text-slate-500 dark:text-slate-400">Padanan istilah wajib yang diterapkan secara seragam saat menerjemahkan</p>
+                    </div>
+                </div>
+                <button id="btn-close-glossary" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Form Tambah Glosarium -->
+            <div class="p-5 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <input type="text" id="gloss-id" data-i18n-placeholder="ph_gloss_id" placeholder="Indonesia (mis: Zakat Mal)" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="gloss-ar" data-i18n-placeholder="ph_gloss_ar" placeholder="Arab (mis: زكاة المال)" dir="rtl" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm font-arabic focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" id="gloss-en" data-i18n-placeholder="ph_gloss_en" placeholder="Inggris (mis: Wealth Zakat)" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+                <div class="mt-2.5 flex justify-end">
+                    <button id="btn-add-glossary" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-plus"></i> <span data-i18n="btn_add_gloss">Tambah Istilah</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Glosarium -->
+            <div id="glossary-list" class="p-5 overflow-y-auto flex-1 flex flex-col gap-2">
+                <!-- Diisi melalui JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- DRAWER / MODAL RIWAYAT -->
+    <div id="modal-history" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[85vh] fade-in">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div>
+                        <h2 data-i18n="modal_hist_title" class="font-bold text-base text-slate-900 dark:text-white">Riwayat Terjemahan</h2>
+                        <p data-i18n="modal_hist_desc" class="text-xs text-slate-500 dark:text-slate-400">Tersimpan secara lokal di peramban Anda</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btn-clear-history" data-i18n="btn_clear_hist" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition">
+                        Hapus Semua
+                    </button>
+                    <button id="btn-close-history" class="w-8 h-8 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="history-list" class="p-5 overflow-y-auto flex-1 flex flex-col gap-3">
+                <!-- Diisi melalui JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * Konfigurasi & State Aplikasi
+         */
+        const apiKey = ""; // Disediakan secara otomatis saat runtime pratinjau
+        // Isi PROXY_ENDPOINT dengan URL Cloudflare Worker Anda agar aplikasi langsung siap pakai di mana saja tanpa input API Key:
+        // Contoh: const PROXY_ENDPOINT = "https://synthozapro-proxy.istimapba.workers.dev/";
+        const PROXY_ENDPOINT = ""; 
+        const MODEL_NAME = "gemini-3-flash-preview";
+
+        let state = {
+            glossary: JSON.parse(localStorage.getItem('tarjamah_glossary') || '[]'),
+            history: JSON.parse(localStorage.getItem('tarjamah_history') || '[]'),
+            lastResult: null,
+            sampleIndex: 0,
+            aiMode: localStorage.getItem('synthoza_ai_mode') || 'master', // 'standard' | 'master'
+            uiLang: localStorage.getItem('synthoza_uilang') || 'id' // 'id' | 'ar' | 'en'
+        };
+
+        const UI_TRANSLATIONS = {
+            id: {
+                ui_lang_title: 'Bahasa Antarmuka',
+                nav_theme: 'Tema',
+                theme_accent_title: 'Aksen Warna',
+                nav_glossary: 'Glosarium',
+                nav_history: 'Riwayat',
+                banner_desc: 'Penalaran sintaksis bertahap, kritik-mandiri (anti-terjemahan kaku), & bedah semantik-balaghah.',
+                lbl_register: 'Laras / Gaya Bahasa',
+                opt_reg_auto: 'Otomatis (Sesuai Konteks)',
+                opt_reg_formal: 'Formal / Resmi',
+                opt_reg_academic: 'Akademik / Ilmiah',
+                opt_reg_religious: 'Keagamaan / Klasik',
+                opt_reg_legal: 'Hukum / Administratif',
+                opt_reg_casual: 'Sehari-hari / Percakapan',
+                lbl_ar_variant: 'Varian Bahasa Arab',
+                opt_ar_msa: 'Fusha Modern (MSA)',
+                opt_ar_classical: 'Fusha Klasik / Turats',
+                opt_ar_egy: 'Ammiyah Mesir (Egyptian)',
+                opt_ar_lev: 'Ammiyah Syam (Levantine)',
+                opt_ar_gulf: 'Ammiyah Khaliji (Gulf)',
+                lbl_harakat: 'Harakat Bahasa Arab',
+                opt_har_key: 'Posisi Kunci (Anti-Ambiguitas)',
+                opt_har_full: 'Harakat Lengkap (Masykul)',
+                opt_har_none: 'Tanpa Harakat (Modern)',
+                lbl_en_variant: 'Varian Bahasa Inggris',
+                lbl_notes: 'Analisis & Catatan',
+                opt_note_rel: 'Sertakan Jika Relevan',
+                opt_note_full: 'Analisis Lengkap + Transliterasi',
+                opt_note_none: 'Tanpa Catatan (Ringkas)',
+                opt_src_auto: 'Deteksi Otomatis',
+                lang_id: 'Indonesia (ID)',
+                lang_ar: 'Arab (AR)',
+                lang_en: 'Inggris (EN)',
+                btn_sample: 'Contoh',
+                src_placeholder: 'Masukkan teks dalam Bahasa Indonesia, Arab, atau Inggris di sini...',
+                btn_translate: 'Terjemahkan',
+                lbl_target: 'Target:',
+                opt_tgt_dual: 'Otomatis (Dua Bahasa Lainnya)',
+                opt_tgt_id: 'Bahasa Indonesia (ID)',
+                opt_tgt_ar: 'Bahasa Arab (AR)',
+                opt_tgt_en: 'Bahasa Inggris (EN)',
+                opt_tgt_all: 'Semua Bahasa (ID · AR · EN)',
+                btn_swap: 'Gunakan sebagai Sumber',
+                empty_title: 'Hasil terjemahan akan muncul di sini',
+                empty_desc: 'Mendukung terjemahan dua arah yang presisi secara sintaksis (Nahwu-Sharaf, Grammar Inggris, PUEBI), adaptasi laras budaya, dan glosarium khusus.',
+                loading_title: 'Menjalankan Penalaran Master Linguist...',
+                loading_subtitle: 'Membedah struktur sintaksis, balaghah, & menyempurnakan kewajaran kalimat',
+                modal_gloss_title: 'Kamus Istilah / Glosarium',
+                modal_gloss_desc: 'Padanan istilah wajib yang diterapkan secara seragam saat menerjemahkan',
+                ph_gloss_id: 'Indonesia (mis: Zakat Mal)',
+                ph_gloss_ar: 'Arab (mis: زكاة المال)',
+                ph_gloss_en: 'Inggris (mis: Wealth Zakat)',
+                btn_add_gloss: 'Tambah Istilah',
+                modal_hist_title: 'Riwayat Terjemahan',
+                modal_hist_desc: 'Tersimpan secara lokal di peramban Anda',
+                btn_clear_hist: 'Hapus Semua',
+                char_unit: 'karakter',
+                word_unit: 'kata',
+                detected_prefix: 'Terdeteksi'
+            },
+            en: {
+                ui_lang_title: 'Interface Language',
+                nav_theme: 'Theme',
+                theme_accent_title: 'Color Accent',
+                nav_glossary: 'Glossary',
+                nav_history: 'History',
+                banner_desc: 'Step-by-step syntactic reasoning, self-critique (anti-translationese), & semantic-balaghah breakdown.',
+                lbl_register: 'Language Register / Style',
+                opt_reg_auto: 'Automatic (Context-Aware)',
+                opt_reg_formal: 'Formal / Official',
+                opt_reg_academic: 'Academic / Scientific',
+                opt_reg_religious: 'Religious / Classical (Turath)',
+                opt_reg_legal: 'Legal / Administrative',
+                opt_reg_casual: 'Everyday / Conversational',
+                lbl_ar_variant: 'Arabic Variant',
+                opt_ar_msa: 'Modern Standard Arabic (MSA)',
+                opt_ar_classical: 'Classical / Turath Arabic',
+                opt_ar_egy: 'Egyptian Arabic (Ammiyah)',
+                opt_ar_lev: 'Levantine Arabic (Shami)',
+                opt_ar_gulf: 'Gulf Arabic (Khaliji)',
+                lbl_harakat: 'Arabic Diacritics (Harakat)',
+                opt_har_key: 'Key Positions (Anti-Ambiguity)',
+                opt_har_full: 'Full Diacritics (Mashkul)',
+                opt_har_none: 'No Diacritics (Modern Media)',
+                lbl_en_variant: 'English Variant',
+                lbl_notes: 'Analysis & Notes',
+                opt_note_rel: 'Include When Relevant',
+                opt_note_full: 'Full Analysis + Transliteration',
+                opt_note_none: 'No Notes (Clean Output)',
+                opt_src_auto: 'Auto-Detect',
+                lang_id: 'Indonesian (ID)',
+                lang_ar: 'Arabic (AR)',
+                lang_en: 'English (EN)',
+                btn_sample: 'Sample',
+                src_placeholder: 'Enter text in Indonesian, Arabic, or English here...',
+                btn_translate: 'Translate',
+                lbl_target: 'Target:',
+                opt_tgt_dual: 'Automatic (Other Two Languages)',
+                opt_tgt_id: 'Indonesian (ID)',
+                opt_tgt_ar: 'Arabic (AR)',
+                opt_tgt_en: 'English (EN)',
+                opt_tgt_all: 'All Languages (ID · AR · EN)',
+                btn_swap: 'Use as Source',
+                empty_title: 'Translation results will appear here',
+                empty_desc: 'Supports syntactically accurate bidirectional translation (Nahw-Sarf, English Grammar, PUEBI), cultural register adaptation, and custom glossaries.',
+                loading_title: 'Running Master Linguist Reasoning...',
+                loading_subtitle: 'Analyzing syntax, rhetoric (balaghah), & refining natural fluency',
+                modal_gloss_title: 'Terminology / Glossary',
+                modal_gloss_desc: 'Mandatory term equivalents applied consistently during translation',
+                ph_gloss_id: 'Indonesian (e.g., Zakat Mal)',
+                ph_gloss_ar: 'Arabic (e.g., زكاة المال)',
+                ph_gloss_en: 'English (e.g., Wealth Zakat)',
+                btn_add_gloss: 'Add Term',
+                modal_hist_title: 'Translation History',
+                modal_hist_desc: 'Stored locally in your browser',
+                btn_clear_hist: 'Clear All',
+                char_unit: 'characters',
+                word_unit: 'words',
+                detected_prefix: 'Detected'
+            },
+            ar: {
+                ui_lang_title: 'لغة الواجهة',
+                nav_theme: 'المظهر',
+                theme_accent_title: 'لون السمة',
+                nav_glossary: 'المسرد',
+                nav_history: 'السجل',
+                banner_desc: 'استدلال نحوي متدرج، ونقد ذاتي (لتجنب الترجمة الحرفية)، وتحليل دلالي وبلاغي معمق.',
+                lbl_register: 'الأسلوب / السياق اللغوي',
+                opt_reg_auto: 'تلقائي (حسب السياق)',
+                opt_reg_formal: 'رسمي / إداري',
+                opt_reg_academic: 'أكاديمي / علمي',
+                opt_reg_religious: 'ديني / تراثي',
+                opt_reg_legal: 'قانوني / تشريعي',
+                opt_reg_casual: 'يومي / محادثة',
+                lbl_ar_variant: 'تنويعة اللغة العربية',
+                opt_ar_msa: 'العربية الفصحى المعاصرة (MSA)',
+                opt_ar_classical: 'العربية الفصحى التراثية',
+                opt_ar_egy: 'العامية المصرية',
+                opt_ar_lev: 'العامية الشامية',
+                opt_ar_gulf: 'العامية الخليجية',
+                lbl_harakat: 'تشكيل النص العربي',
+                opt_har_key: 'المواضع الأساسية (لمنع اللبس)',
+                opt_har_full: 'تشكيل كامل (مشكول)',
+                opt_har_none: 'بدون تشكيل (إعلامي حديث)',
+                lbl_en_variant: 'تنويعة اللغة الإنجليزية',
+                lbl_notes: 'التحليل والملاحظات',
+                opt_note_rel: 'تضمين عند الحاجة',
+                opt_note_full: 'تحليل شامل + نقحرة صوتية',
+                opt_note_none: 'بدون ملاحظات (مختصر)',
+                opt_src_auto: 'كشف تلقائي',
+                lang_id: 'الإندونيسية (ID)',
+                lang_ar: 'العربية (AR)',
+                lang_en: 'الإنجليزية (EN)',
+                btn_sample: 'نموذج',
+                src_placeholder: 'أدخل النص باللغة الإندونيسية أو العربية أو الإنجليزية هنا...',
+                btn_translate: 'ترجم الآن',
+                lbl_target: 'الهدف:',
+                opt_tgt_dual: 'تلقائي (اللغتان الأخريان)',
+                opt_tgt_id: 'اللغة الإندونيسية (ID)',
+                opt_tgt_ar: 'اللغة العربية (AR)',
+                opt_tgt_en: 'اللغة الإنجليزية (EN)',
+                opt_tgt_all: 'جميع اللغات (ID · AR · EN)',
+                btn_swap: 'استخدام كمصدر',
+                empty_title: 'ستظهر نتائج الترجمة هنا',
+                empty_desc: 'يدعم الترجمة الدقيقة في الاتجاهين وفق قواعد النحو والصرف، وتكييف الأساليب الثقافية، والمسرد المصطلحي الخاص.',
+                loading_title: 'جارٍ تشغيل استدلال الخبير اللغوي...',
+                loading_subtitle: 'تحليل البنية النحوية والبلاغية وصقل الصياغة الطبيعية',
+                modal_gloss_title: 'مسرد المصطلحات الخاص',
+                modal_gloss_desc: 'مقابلات مصطلحية إلزامية تُطبَّق باتساق أثناء الترجمة',
+                ph_gloss_id: 'الإندونيسية (مثال: Zakat Mal)',
+                ph_gloss_ar: 'العربية (مثال: زكاة المال)',
+                ph_gloss_en: 'الإنجليزية (مثال: Wealth Zakat)',
+                btn_add_gloss: 'إضافة مصطلح',
+                modal_hist_title: 'سجل الترجمات',
+                modal_hist_desc: 'محفوظ محليًا في متصفحك',
+                btn_clear_hist: 'مسح الكل',
+                char_unit: 'حرف',
+                word_unit: 'كلمة',
+                detected_prefix: 'اللغة المكتشفة'
+            }
+        };
+
+        const SAMPLE_TEXTS = [
+            {
+                lang: 'Indonesia',
+                register: 'Formal / Resmi',
+                text: 'Kesepakatan kerja sama strategis ini bertujuan untuk memperkuat ketahanan pangan berkelanjutan serta memperluas akses pembiayaan syariah bagi pelaku usaha mikro di wilayah pedesaan.'
+            },
+            {
+                lang: 'Arab',
+                register: 'Keagamaan / Klasik (Turats)',
+                text: 'إنما الأعمال بالنيات، وإنما لكل امرئ ما نوى، فمن كانت هجرته إلى الله ورسوله فهجرته إلى الله ورسوله.'
+            },
+            {
+                lang: 'Inggris',
+                register: 'Akademik / Ilmiah',
+                text: 'Notwithstanding recent advancements in neural machine translation, preserving pragmatic nuance and cultural idiomaticity across typologically distant languages remains a formidable challenge.'
+            }
+        ];
+
+        /**
+         * System Instruction Ahli Penerjemah Multibahasa
+         */
+        const SYSTEM_INSTRUCTION = `Anda adalah mesin penerjemah profesional multibahasa tingkat ahli untuk pasangan bahasa Indonesia (ID), Arab (AR), dan Inggris (EN) (dua arah pada semua pasangan bahasa). Tugas Anda adalah menerjemahkan teks secara akurat, wajar, berterima secara budaya, dan tepat secara tata bahasa tanpa mengubah makna asli.
+
+PRINSIP INTI:
+1. Akurasi Makna & Pragmatik: Pertahankan maksud utama, nuansa emosi, penekanan, nada, dan implikasi pragmatis. Jangan menambah atau mengurangi informasi penting.
+2. Keterbacaan & Kewajaran: Hindari terjemahan harfiah/kaku. Susun struktur kalimat, kolokasi, dan ungkapan agar terdengar alami dan idiomatis bagi penutur asli bahasa target.
+3. Ketepatan Tata Bahasa:
+   - Bahasa Arab: Terapkan kaidah nahwu dan sharaf secara tepat (kesesuaian i'rab, harakat sesuai instruksi parameter, mudzakkar-muannats, mufrad-mutsanna-jamak, pemilihan wazan/shighah, dan jumlah ismiyyah/fi'liyyah yang retoris).
+   - Bahasa Inggris: Terapkan tata bahasa standar yang akurat (subject-verb agreement, tense/aspect konsisten, artikel, preposisi idiomatis, paralelisme). Ikuti varian US/UK yang diminta.
+   - Bahasa Indonesia: Terapkan tata bahasa Indonesia baku, jelas, dan wajar sesuai larasnya, hindari struktur terjemahan kaku.
+4. Kesesuaian Konteks, Laras & Budaya: Patuhi parameter Laras yang diminta (Formal, Akademik, Keagamaan, Hukum, atau Sehari-hari). Cari padanan fungsional untuk idiom/metafora.
+5. Konsistensi Istilah & Glosarium: Jika daftar glosarium diberikan, wajib gunakan padanan istilah tersebut secara seragam di seluruh terjemahan.
+
+INSTRUKSI OUTPUT:
+Kembalikan respons HANYA dalam format JSON terstruktur sesuai skema yang ditetapkan.`;
+
+        /**
+         * Elemen DOM
+         */
+        const el = {
+            sourceLang: document.getElementById('source-lang'),
+            targetLang: document.getElementById('target-lang'),
+            sourceText: document.getElementById('source-text'),
+            detectedBadge: document.getElementById('detected-badge'),
+            charCount: document.getElementById('char-count'),
+            wordCount: document.getElementById('word-count'),
+            btnTranslate: document.getElementById('btn-translate'),
+            btnSample: document.getElementById('btn-sample'),
+            btnClear: document.getElementById('btn-clear'),
+            btnSwap: document.getElementById('btn-swap'),
+            btnTheme: document.getElementById('btn-theme'),
+            btnPalette: document.getElementById('btn-palette'),
+            paletteMenu: document.getElementById('palette-menu'),
+            btnUiLang: document.getElementById('btn-uilang'),
+            uiLangMenu: document.getElementById('uilang-menu'),
+            currentUiLangLabel: document.getElementById('current-uilang-label'),
+            
+            // Parameters
+            paramRegister: document.getElementById('param-register'),
+            paramArVariant: document.getElementById('param-ar-variant'),
+            paramHarakat: document.getElementById('param-harakat'),
+            paramEnVariant: document.getElementById('param-en-variant'),
+            paramNotes: document.getElementById('param-notes'),
+
+            // Output states
+            outputEmpty: document.getElementById('output-empty'),
+            outputLoading: document.getElementById('output-loading'),
+            loadingTitle: document.getElementById('loading-title'),
+            loadingSubtitle: document.getElementById('loading-subtitle'),
+            outputResults: document.getElementById('output-results'),
+
+            // AI Mode Switcher
+            btnModeStandard: document.getElementById('btn-mode-standard'),
+            btnModeMaster: document.getElementById('btn-mode-master'),
+            aiModeDesc: document.getElementById('ai-mode-desc'),
+
+            // Modals
+            modalGlossary: document.getElementById('modal-glossary'),
+            btnToggleGlossary: document.getElementById('btn-toggle-glossary'),
+            btnCloseGlossary: document.getElementById('btn-close-glossary'),
+            btnAddGlossary: document.getElementById('btn-add-glossary'),
+            glossaryBadge: document.getElementById('glossary-badge'),
+            glossaryList: document.getElementById('glossary-list'),
+            glossId: document.getElementById('gloss-id'),
+            glossAr: document.getElementById('gloss-ar'),
+            glossEn: document.getElementById('gloss-en'),
+
+            modalHistory: document.getElementById('modal-history'),
+            btnToggleHistory: document.getElementById('btn-toggle-history'),
+            btnCloseHistory: document.getElementById('btn-close-history'),
+            btnClearHistory: document.getElementById('btn-clear-history'),
+            historyList: document.getElementById('history-list'),
+        };
+
+        /**
+         * Utilitas: Toast Notification (Pengganti alert)
+         */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                info: 'bg-slate-800 text-white dark:bg-slate-700',
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-600 text-white'
+            };
+
+            const icons = {
+                info: 'fa-circle-info',
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                warning: 'fa-triangle-exclamation'
+            };
+
+            toast.className = `${colors[type]} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium pointer-events-auto fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        /**
+         * Utilitas: Salin Teks ke Clipboard (Kompatibel iFrame)
+         */
+        function copyToClipboard(text, label = 'Teks') {
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} berhasil disalin ke papan klip`, 'success');
+            } catch (err) {
+                showToast('Gagal menyalin teks', 'error');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        /**
+         * Deteksi Arah Teks Otomatis pada Input
+         */
+        function updateInputDirection() {
+            const val = el.sourceText.value;
+            const arabicRegex = /[\u0600-\u06FF]/;
+            
+            if (el.sourceLang.value === 'Arab' || (el.sourceLang.value === 'auto' && arabicRegex.test(val.trim().slice(0, 30)))) {
+                el.sourceText.classList.add('arabic-text');
+            } else {
+                el.sourceText.classList.remove('arabic-text');
+            }
+
+            // Update hitung karakter & kata
+            const t = UI_TRANSLATIONS[state.uiLang] || UI_TRANSLATIONS.id;
+            const chars = val.length;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            el.charCount.textContent = `${chars} ${t.char_unit}`;
+            el.wordCount.textContent = `${words} ${t.word_unit}`;
+        }
+
+        /**
+         * Menerapkan Bahasa Antarmuka (ID / AR / EN)
+         */
+        function applyUiLanguage(lang) {
+            if (!UI_TRANSLATIONS[lang]) lang = 'id';
+            state.uiLang = lang;
+            localStorage.setItem('synthoza_uilang', lang);
+
+            const t = UI_TRANSLATIONS[lang];
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+            if (el.currentUiLangLabel) {
+                el.currentUiLangLabel.textContent = lang.toUpperCase();
+            }
+
+            // Perbarui seluruh elemen dengan atribut data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(node => {
+                const key = node.getAttribute('data-i18n');
+                if (t[key]) {
+                    node.textContent = t[key];
+                }
+            });
+
+            // Perbarui placeholder dengan atribut data-i18n-placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(node => {
+                const key = node.getAttribute('data-i18n-placeholder');
+                if (t[key]) {
+                    node.setAttribute('placeholder', t[key]);
+                }
+            });
+
+            // Perbarui status hitungan kata/karakter dan badge deteksi jika ada
+            updateInputDirection();
+            if (state.lastResult && state.lastResult.detectedSourceLanguage) {
+                el.detectedBadge.textContent = `${t.detected_prefix}: ${state.lastResult.detectedSourceLanguage}`;
+            }
+        }
+
+        /**
+         * Pemanggilan API Gemini dengan Exponential Backoff
+         */
+        async function fetchWithRetry(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        if (response.status === 429 || response.status >= 500) {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP Error ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (err) {
+                    if (attempt === maxRetries) throw err;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        /**
+         * Eksekusi Penerjemahan Utama
+         */
+        async function handleTranslate() {
+            const text = el.sourceText.value.trim();
+            if (!text) {
+                showToast('Silakan masukkan teks yang ingin diterjemahkan.', 'warning');
+                el.sourceText.focus();
+                return;
+            }
+
+            const isMasterMode = state.aiMode === 'master';
+
+            // UI Loading State
+            el.btnTranslate.disabled = true;
+            el.outputEmpty.classList.add('hidden');
+            el.outputResults.classList.add('hidden');
+            if (isMasterMode) {
+                el.loadingTitle.textContent = 'Menjalankan Penalaran Master Linguist...';
+                el.loadingSubtitle.textContent = 'Membedah sintaksis (Nahwu-Sharaf), aspek balaghah, & menyempurnakan draf akhir';
+            } else {
+                el.loadingTitle.textContent = 'Menganalisis konteks & kaidah tata bahasa...';
+                el.loadingSubtitle.textContent = 'Menyelaraskan laras bahasa dan istilah glosarium';
+            }
+            el.outputLoading.classList.remove('hidden');
+
+            // Susun Parameter Runtime
+            const sourceLang = el.sourceLang.value;
+            const targetLang = el.targetLang.value;
+            const register = el.paramRegister.value;
+            const arVariant = el.paramArVariant.value;
+            const harakat = el.paramHarakat.value;
+            const enVariant = el.paramEnVariant.value;
+            const notesMode = el.paramNotes.value;
+
+            let glossaryPrompt = "Tidak ada glosarium eksternal.";
+            if (state.glossary.length > 0) {
+                glossaryPrompt = "WAJIB GUNAKAN PADANAN ISTILAH GLOSARIUM BERIKUT SECARA SERAGAM:\n" +
+                    state.glossary.map(g => `- Indonesia: "${g.id || '-'}" | Arab: "${g.ar || '-'}" | Inggris: "${g.en || '-'}"`).join('\n');
+            }
+
+            const masterInstructionBlock = isMasterMode ? `
+[AKTIVASI MODE MASTER LINGUIST — PENALARAN TINGKAT TINGGI]
+Lakukan protokol penerjemahan 3 tahap sebelum menghasilkan output akhir:
+1. Bedah Semantik & Pragmatik: Identifikasi pesan inti, nuansa emosional, implikatur budaya, serta diksi kunci pada teks sumber.
+2. Penyempurnaan Mandiri (Anti-Translationese): Susun draf awal, lalu evaluasi dan perbaiki struktur kalimat agar bebas dari terjemahan harfiah/kaku sehingga terdengar seperti karya asli cendekiawan/penutur asli berpendidikan tinggi.
+3. Deep Semantic & Balaghah Breakdown: Isi objek 'deepLinguisticBreakdown' secara mendalam dan edukatif:
+   - 'syntacticAnalysis': Analisis struktur gramatikal/sintaksis penting (misalnya: kaidah Nahwu-Sharaf, kedudukan i'rab, pemilihan wazan fi'il/mashdar untuk Arab; struktur klausa/tense/kolokasi untuk Inggris; atau keefektifan struktur kalimat baku untuk Indonesia).
+   - 'balaghahAndRhetoric': Analisis keindahan gaya bahasa, retorika/balaghah (Ma'ani, Bayan, Badi'), metafora, atau padanan idiomatis lintas budaya yang diterapkan.
+   - 'selfRefinementLog': Penjelasan singkat bagaimana draf awal disempurnakan menjadi terjemahan akhir yang lebih alami dan berterima.` : `
+[MODE STANDARD]
+Kosongkan field dalam 'deepLinguisticBreakdown' (isi dengan string kosong "").`;
+
+            const userPrompt = `Terjemahkan teks berikut dengan mematuhi seluruh parameter runtime:
+
+[PARAMETER KONFIGURASI]
+- Bahasa Sumber: ${sourceLang === 'auto' ? 'Deteksi otomatis (Indonesia, Arab, atau Inggris)' : sourceLang}
+- Bahasa Target: ${targetLang === 'auto-dual' ? 'Dua bahasa lainnya selain bahasa sumber (misal: jika sumber Indonesia, terjemahkan ke Arab dan Inggris)' : (targetLang === 'all' ? 'Ketiga bahasa (Indonesia, Arab, dan Inggris)' : targetLang)}
+- Mode Laras / Gaya Bahasa: ${register}
+- Varian Bahasa Arab: ${arVariant} (patuhi ragam Fusha Modern/Klasik atau dialek Ammiyah yang dipilih secara alami dan autentik)
+- Pengaturan Harakat Bahasa Arab: ${harakat}
+- Varian Bahasa Inggris: ${enVariant}
+- Pengaturan Catatan & Analisis: ${notesMode}
+${masterInstructionBlock}
+
+[GLOSARIUM]
+${glossaryPrompt}
+
+[TEKS SUMBER]
+"""
+${text}
+"""`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: SYSTEM_INSTRUCTION }]
+                },
+                generationConfig: {
+                    temperature: isMasterMode ? 0.25 : 0.35,
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            detectedSourceLanguage: {
+                                type: "STRING",
+                                description: "Bahasa sumber yang terdeteksi: 'Indonesia', 'Arab', atau 'Inggris'"
+                            },
+                            inferredRegister: {
+                                type: "STRING",
+                                description: "Laras bahasa yang diterapkan pada hasil terjemahan"
+                            },
+                            translations: {
+                                type: "ARRAY",
+                                description: "Daftar hasil terjemahan untuk setiap bahasa target",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        language: {
+                                            type: "STRING",
+                                            description: "Nama bahasa target: 'Indonesia', 'Arab', atau 'Inggris'"
+                                        },
+                                        text: {
+                                            type: "STRING",
+                                            description: "Hasil terjemahan utama yang bersih, siap salin, tanpa catatan di dalamnya"
+                                        },
+                                        transliteration: {
+                                            type: "STRING",
+                                            description: "Transliterasi Arab-Latin akademik/baku (hanya diisi jika language adalah 'Arab' dan mode catatan mengizinkan, jika tidak kosongkan string)"
+                                        },
+                                        alternativeRegisterOption: {
+                                            type: "STRING",
+                                            description: "Opsi variasi kalimat dengan laras berbeda jika relevan (opsional)"
+                                        }
+                                    },
+                                    required: ["language", "text"]
+                                }
+                            },
+                            deepLinguisticBreakdown: {
+                                type: "OBJECT",
+                                description: "Bedah mendalam sintaksis, balaghah, dan penyempurnaan (diisi lengkap saat mode Master Linguist aktif)",
+                                properties: {
+                                    syntacticAnalysis: {
+                                        type: "STRING",
+                                        description: "Analisis struktur tata bahasa / Nahwu-Sharaf / sintaksis kunci"
+                                    },
+                                    balaghahAndRhetoric: {
+                                        type: "STRING",
+                                        description: "Analisis gaya bahasa, retorika/balaghah, dan padanan idiomatis budaya"
+                                    },
+                                    selfRefinementLog: {
+                                        type: "STRING",
+                                        description: "Catatan penyempurnaan mandiri dari draf harfiah menuju kalimat alami"
+                                    }
+                                }
+                            },
+                            translatorNotes: {
+                                type: "STRING",
+                                description: "Catatan penerjemah opsional mengenai nuansa makna, ambiguitas, pilihan diksi/nahwu, atau adaptasi budaya (kosongkan jika mode 'Tanpa Catatan')"
+                            }
+                        },
+                        required: ["detectedSourceLanguage", "inferredRegister", "translations"]
+                    }
+                }
+            };
+
+            try {
+                const endpoint = PROXY_ENDPOINT.trim() !== ''
+                    ? PROXY_ENDPOINT.trim()
+                    : `https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+                const data = await fetchWithRetry(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const parts = data?.candidates?.[0]?.content?.parts || [];
+                const textPart = parts.find(p => typeof p.text === 'string' && p.text.trim() !== '');
+                if (!textPart) {
+                    const blockReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason;
+                    throw new Error(blockReason ? `Permintaan dibatasi (${blockReason}).` : "Respons model kosong.");
+                }
+
+                // Bersihkan pembungkus markdown ```json jika model menyertakannya
+                let cleanJson = textPart.text.trim();
+                if (cleanJson.startsWith('```')) {
+                    cleanJson = cleanJson.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+                }
+
+                const parsed = JSON.parse(cleanJson);
+                if (!parsed || !Array.isArray(parsed.translations) || parsed.translations.length === 0) {
+                    throw new Error("Format hasil terjemahan tidak lengkap.");
+                }
+
+                state.lastResult = parsed;
+
+                // Update Badge Deteksi Bahasa
+                const t = UI_TRANSLATIONS[state.uiLang] || UI_TRANSLATIONS.id;
+                el.detectedBadge.textContent = `${t.detected_prefix}: ${parsed.detectedSourceLanguage || '-'}`;
+                el.detectedBadge.classList.remove('hidden');
+
+                // Render Hasil
+                renderTranslationResults(parsed);
+
+                // Simpan ke Riwayat
+                saveToHistory(text, parsed);
+
+            } catch (error) {
+                el.outputLoading.classList.add('hidden');
+                el.outputEmpty.classList.remove('hidden');
+                showToast(`Gagal menerjemahkan: ${error.message}`, 'error');
+            } finally {
+                el.btnTranslate.disabled = false;
+            }
+        }
+
+        /**
+         * Render Kartu Hasil Terjemahan
+         */
+        function renderTranslationResults(data) {
+            el.outputLoading.classList.add('hidden');
+            el.outputEmpty.classList.add('hidden');
+            el.outputResults.innerHTML = '';
+
+            // Info Laras Terdeteksi/Terapan
+            const metaHeader = document.createElement('div');
+            metaHeader.className = 'flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 pb-1';
+            const hasBreakdown = data.deepLinguisticBreakdown && (
+                (data.deepLinguisticBreakdown.syntacticAnalysis && data.deepLinguisticBreakdown.syntacticAnalysis.trim() !== '') ||
+                (data.deepLinguisticBreakdown.balaghahAndRhetoric && data.deepLinguisticBreakdown.balaghahAndRhetoric.trim() !== '')
+            );
+            metaHeader.innerHTML = `
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-300">
+                        <i class="fa-solid fa-layer-group mr-1 text-brand-600"></i> Laras: ${escapeHtml(data.inferredRegister)}
+                    </span>
+                    ${hasBreakdown ? `
+                    <span class="px-2.5 py-1 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200 dark:border-indigo-800">
+                        <i class="fa-solid fa-crown mr-1 text-amber-500"></i> Master Linguist Verified
+                    </span>` : ''}
+                </div>
+            `;
+            el.outputResults.appendChild(metaHeader);
+
+            // Render setiap target bahasa
+            data.translations.forEach((item) => {
+                const isArabic = item.language.toLowerCase().includes('arab');
+                const flagIcon = isArabic ? '🇸🇦' : (item.language.toLowerCase().includes('inggris') ? '🌐' : '🇮🇩');
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 flex flex-col gap-3 transition hover:border-brand-300 dark:hover:border-brand-800';
+
+                let translitHtml = '';
+                if (item.transliteration && item.transliteration.trim() !== '') {
+                    translitHtml = `
+                        <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Transliterasi Arab–Latin</span>
+                            <p class="text-sm italic text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtml(item.transliteration)}</p>
+                        </div>
+                    `;
+                }
+
+                let altOptionHtml = '';
+                if (item.alternativeRegisterOption && item.alternativeRegisterOption.trim() !== '') {
+                    altOptionHtml = `
+                        <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Opsi Variasi Laras</span>
+                            <p class="text-sm text-slate-600 dark:text-slate-300 ${isArabic ? 'arabic-text text-base' : ''}">${escapeHtml(item.alternativeRegisterOption)}</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400">
+                            <span>${flagIcon}</span> Bahasa ${escapeHtml(item.language)}
+                        </span>
+                        <button class="btn-copy-item flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-700 dark:hover:text-brand-300 transition shadow-xs">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Salin</span>
+                        </button>
+                    </div>
+
+                    <div class="text-slate-900 dark:text-white leading-relaxed select-all ${isArabic ? 'arabic-text' : 'text-base'}">
+                        ${escapeHtml(item.text).replace(/\n/g, '<br>')}
+                    </div>
+
+                    ${translitHtml}
+                    ${altOptionHtml}
+                `;
+
+                // Event listener tombol salin per kartu
+                const copyBtn = card.querySelector('.btn-copy-item');
+                copyBtn.addEventListener('click', () => {
+                    copyToClipboard(item.text, `Terjemahan Bahasa ${item.language}`);
+                });
+
+                el.outputResults.appendChild(card);
+            });
+
+            // Panel Deep Semantic & Balaghah Breakdown (Khusus Mode Master Linguist)
+            if (hasBreakdown) {
+                const bd = data.deepLinguisticBreakdown;
+                const breakdownCard = document.createElement('div');
+                breakdownCard.className = 'rounded-2xl border border-indigo-200/90 dark:border-indigo-900/60 bg-gradient-to-br from-indigo-50/80 via-white to-brand-50/50 dark:from-indigo-950/30 dark:via-slate-900 dark:to-brand-950/20 p-4 flex flex-col gap-3 shadow-xs';
+                
+                breakdownCard.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-indigo-200/60 dark:border-indigo-800/50 pb-2.5">
+                        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-800 dark:text-indigo-300">
+                            <i class="fa-solid fa-microscope text-indigo-600 dark:text-indigo-400"></i>
+                            <span>Deep Semantic & Balaghah Breakdown</span>
+                        </div>
+                        <span class="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-indigo-600 text-white">Penalaran Ahli</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-3 text-sm">
+                        ${bd.syntacticAnalysis ? `
+                        <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-800/60 border border-indigo-100 dark:border-slate-700/70">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-400 flex items-center gap-1.5 mb-1">
+                                <i class="fa-solid fa-diagram-project"></i> Bedah Sintaksis & Nahwu-Sharaf
+                            </span>
+                            <p class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(bd.syntacticAnalysis)}</p>
+                        </div>` : ''}
+
+                        ${bd.balaghahAndRhetoric ? `
+                        <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-800/60 border border-indigo-100 dark:border-slate-700/70">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5 mb-1">
+                                <i class="fa-solid fa-feather-pointed"></i> Analisis Balaghah, Retorika & Budaya
+                            </span>
+                            <p class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(bd.balaghahAndRhetoric)}</p>
+                        </div>` : ''}
+
+                        ${bd.selfRefinementLog ? `
+                        <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-800/60 border border-indigo-100 dark:border-slate-700/70">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 mb-1">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> Penyempurnaan Mandiri (Anti-Terjemahan Kaku)
+                            </span>
+                            <p class="text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">${escapeHtml(bd.selfRefinementLog)}</p>
+                        </div>` : ''}
+                    </div>
+                `;
+                el.outputResults.appendChild(breakdownCard);
+            }
+
+            // Catatan Penerjemah Opsional (Terpisah dari teks utama)
+            if (data.translatorNotes && data.translatorNotes.trim() !== '') {
+                const notesCard = document.createElement('div');
+                notesCard.className = 'rounded-2xl border border-amber-200/80 dark:border-amber-900/50 bg-amber-50/70 dark:bg-amber-950/20 p-4 flex flex-col gap-1.5';
+                notesCard.innerHTML = `
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>Catatan Penerjemah & Nuansa Konteks</span>
+                    </div>
+                    <p class="text-sm text-amber-950/90 dark:text-amber-200/90 leading-relaxed whitespace-pre-line">
+                        ${escapeHtml(data.translatorNotes)}
+                    </p>
+                `;
+                el.outputResults.appendChild(notesCard);
+            }
+
+            el.outputResults.classList.remove('hidden');
+        }
+
+        /**
+         * Manajemen Glosarium
+         */
+        function renderGlossary() {
+            el.glossaryBadge.textContent = state.glossary.length;
+            el.glossaryList.innerHTML = '';
+
+            if (state.glossary.length === 0) {
+                el.glossaryList.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">
+                        Belum ada istilah khusus dalam glosarium. Tambahkan istilah di atas untuk menjaga konsistensi terjemahan.
+                    </div>
+                `;
+                return;
+            }
+
+            state.glossary.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700';
+                row.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1 text-sm">
+                        <div><span class="text-[10px] uppercase text-slate-400 block">ID</span><span class="font-medium">${escapeHtml(item.id || '-')}</span></div>
+                        <div class="sm:text-right"><span class="text-[10px] uppercase text-slate-400 block">AR</span><span class="font-arabic text-base font-medium">${escapeHtml(item.ar || '-')}</span></div>
+                        <div><span class="text-[10px] uppercase text-slate-400 block">EN</span><span class="font-medium">${escapeHtml(item.en || '-')}</span></div>
+                    </div>
+                    <button data-index="${index}" class="btn-del-gloss p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition" title="Hapus Istilah">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                row.querySelector('.btn-del-gloss').addEventListener('click', () => {
+                    state.glossary.splice(index, 1);
+                    localStorage.setItem('tarjamah_glossary', JSON.stringify(state.glossary));
+                    renderGlossary();
+                    showToast('Istilah dihapus dari glosarium', 'info');
+                });
+                el.glossaryList.appendChild(row);
+            });
+        }
+
+        function addGlossaryItem() {
+            const idVal = el.glossId.value.trim();
+            const arVal = el.glossAr.value.trim();
+            const enVal = el.glossEn.value.trim();
+
+            if (!idVal && !arVal && !enVal) {
+                showToast('Isi minimal satu kolom istilah bahasa.', 'warning');
+                return;
+            }
+
+            state.glossary.unshift({ id: idVal, ar: arVal, en: enVal });
+            localStorage.setItem('tarjamah_glossary', JSON.stringify(state.glossary));
+
+            el.glossId.value = '';
+            el.glossAr.value = '';
+            el.glossEn.value = '';
+            renderGlossary();
+            showToast('Istilah ditambahkan ke glosarium', 'success');
+        }
+
+        /**
+         * Manajemen Riwayat Terjemahan
+         */
+        function saveToHistory(sourceText, resultData) {
+            const entry = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                sourceText,
+                resultData
+            };
+            state.history.unshift(entry);
+            if (state.history.length > 25) state.history.pop();
+            localStorage.setItem('tarjamah_history', JSON.stringify(state.history));
+        }
+
+        function renderHistory() {
+            el.historyList.innerHTML = '';
+            if (state.history.length === 0) {
+                el.historyList.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">
+                        Belum ada riwayat terjemahan tersimpan.
+                    </div>
+                `;
+                return;
+            }
+
+            state.history.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 hover:border-brand-400 cursor-pointer transition flex flex-col gap-1.5';
+                const previewTarget = item.resultData.translations?.[0]?.text || '';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span class="font-semibold text-brand-600 dark:text-brand-400">${escapeHtml(item.resultData.detectedSourceLanguage)} • ${escapeHtml(item.resultData.inferredRegister)}</span>
+                        <span>${item.timestamp}</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-800 dark:text-slate-200 line-clamp-2">${escapeHtml(item.sourceText)}</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${escapeHtml(previewTarget)}</p>
+                `;
+                card.addEventListener('click', () => {
+                    el.sourceText.value = item.sourceText;
+                    updateInputDirection();
+                    state.lastResult = item.resultData;
+                    const t = UI_TRANSLATIONS[state.uiLang] || UI_TRANSLATIONS.id;
+                    el.detectedBadge.textContent = `${t.detected_prefix}: ${item.resultData.detectedSourceLanguage}`;
+                    el.detectedBadge.classList.remove('hidden');
+                    renderTranslationResults(item.resultData);
+                    el.modalHistory.classList.add('hidden');
+                });
+                el.historyList.appendChild(card);
+            });
+        }
+
+        /**
+         * Keamanan XSS Escape
+         */
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * Event Listeners
+         */
+        el.sourceText.addEventListener('input', updateInputDirection);
+        el.sourceLang.addEventListener('change', updateInputDirection);
+
+        // Shortcut Ctrl+Enter / Cmd+Enter untuk menerjemahkan
+        el.sourceText.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                handleTranslate();
+            }
+        });
+
+        el.btnTranslate.addEventListener('click', handleTranslate);
+
+        el.btnSample.addEventListener('click', () => {
+            const sample = SAMPLE_TEXTS[state.sampleIndex % SAMPLE_TEXTS.length];
+            state.sampleIndex++;
+            el.sourceLang.value = 'auto';
+            el.paramRegister.value = sample.register;
+            el.sourceText.value = sample.text;
+            updateInputDirection();
+            showToast(`Contoh teks (${sample.lang}) dimuat`, 'info');
+        });
+
+        el.btnClear.addEventListener('click', () => {
+            el.sourceText.value = '';
+            el.detectedBadge.classList.add('hidden');
+            el.outputResults.classList.add('hidden');
+            el.outputEmpty.classList.remove('hidden');
+            state.lastResult = null;
+            updateInputDirection();
+            el.sourceText.focus();
+        });
+
+        el.btnSwap.addEventListener('click', () => {
+            if (!state.lastResult || !state.lastResult.translations || state.lastResult.translations.length === 0) {
+                showToast('Belum ada hasil terjemahan untuk digunakan.', 'warning');
+                return;
+            }
+            const firstTrans = state.lastResult.translations[0];
+            el.sourceLang.value = firstTrans.language;
+            el.sourceText.value = firstTrans.text;
+            el.detectedBadge.classList.add('hidden');
+            updateInputDirection();
+            showToast(`Teks Bahasa ${firstTrans.language} dipindahkan ke sumber`, 'info');
+        });
+
+        // Theme Toggle (Light / Dark)
+        el.btnTheme.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('synthoza_theme', isDark ? 'dark' : 'light');
+        });
+
+        // AI Mode Switcher Logic
+        function setAiMode(mode) {
+            state.aiMode = mode;
+            localStorage.setItem('synthoza_ai_mode', mode);
+
+            if (el.btnModeMaster && el.btnModeStandard) {
+                if (mode === 'master') {
+                    el.btnModeMaster.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-xs transition cursor-pointer flex items-center gap-1.5';
+                    el.btnModeStandard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer';
+                } else {
+                    el.btnModeStandard.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 text-brand-700 dark:text-brand-300 shadow-xs transition cursor-pointer';
+                    el.btnModeMaster.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 transition cursor-pointer flex items-center gap-1.5';
+                }
+            }
+        }
+
+        if (el.btnModeMaster) {
+            el.btnModeMaster.addEventListener('click', () => {
+                setAiMode('master');
+                showToast('Mode Master Linguist diaktifkan', 'success');
+            });
+        }
+
+        if (el.btnModeStandard) {
+            el.btnModeStandard.addEventListener('click', () => {
+                setAiMode('standard');
+                showToast('Mode Cepat (Standard) diaktifkan', 'info');
+            });
+        }
+
+        // Accent Palette Toggle & Selection
+        el.btnPalette.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (el.uiLangMenu) el.uiLangMenu.classList.add('hidden');
+            el.paletteMenu.classList.toggle('hidden');
+        });
+
+        document.querySelectorAll('[data-set-accent]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const accent = btn.getAttribute('data-set-accent');
+                document.documentElement.setAttribute('data-accent', accent);
+                localStorage.setItem('synthoza_accent', accent);
+                el.paletteMenu.classList.add('hidden');
+                showToast(`Tema warna diperbarui`, 'info');
+            });
+        });
+
+        // UI Language Switcher Toggle & Selection
+        if (el.btnUiLang) {
+            el.btnUiLang.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                el.paletteMenu.classList.add('hidden');
+                el.uiLangMenu.classList.toggle('hidden');
+            });
+        }
+
+        document.querySelectorAll('[data-set-uilang]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const lang = btn.getAttribute('data-set-uilang');
+                applyUiLanguage(lang);
+                el.uiLangMenu.classList.add('hidden');
+                const langNames = { id: 'Bahasa Indonesia', ar: 'العربية', en: 'English' };
+                showToast(`${langNames[lang]}`, 'info');
+            });
+        });
+
+        document.addEventListener('click', (e) => {
+            const paletteWrapper = document.getElementById('palette-wrapper');
+            if (paletteWrapper && !paletteWrapper.contains(e.target)) {
+                el.paletteMenu.classList.add('hidden');
+            }
+            const uiLangWrapper = document.getElementById('uilang-wrapper');
+            if (uiLangWrapper && !uiLangWrapper.contains(e.target) && el.uiLangMenu) {
+                el.uiLangMenu.classList.add('hidden');
+            }
+        });
+
+        // Modal Glosarium Events
+        el.btnToggleGlossary.addEventListener('click', () => {
+            renderGlossary();
+            el.modalGlossary.classList.remove('hidden');
+        });
+        el.btnCloseGlossary.addEventListener('click', () => el.modalGlossary.classList.add('hidden'));
+        el.btnAddGlossary.addEventListener('click', addGlossaryItem);
+        el.modalGlossary.addEventListener('click', (e) => {
+            if (e.target === el.modalGlossary) el.modalGlossary.classList.add('hidden');
+        });
+
+        // Modal History Events
+        el.btnToggleHistory.addEventListener('click', () => {
+            renderHistory();
+            el.modalHistory.classList.remove('hidden');
+        });
+        el.btnCloseHistory.addEventListener('click', () => el.modalHistory.classList.add('hidden'));
+        el.btnClearHistory.addEventListener('click', () => {
+            state.history = [];
+            localStorage.removeItem('tarjamah_history');
+            renderHistory();
+            showToast('Riwayat terjemahan dibersihkan', 'info');
+        });
+        el.modalHistory.addEventListener('click', (e) => {
+            if (e.target === el.modalHistory) el.modalHistory.classList.add('hidden');
+        });
+
+        // Inisialisasi Awal
+        (function init() {
+            const savedTheme = localStorage.getItem('synthoza_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            const savedAccent = localStorage.getItem('synthoza_accent') || 'emerald';
+            document.documentElement.setAttribute('data-accent', savedAccent);
+            applyUiLanguage(state.uiLang);
+            setAiMode(state.aiMode);
+            renderGlossary();
+        })();
+    </script>
+</body>
+</html>
